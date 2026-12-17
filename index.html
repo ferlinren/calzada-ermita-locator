@@ -8,95 +8,76 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" />
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <style>
-  :root { --ink:#16202E; --muted:#5B6B7F; --line:#DFE5EC; --bg:#FAFBFC; --pink:#D6336C; --amber:#C77700; --blue:#2563EB; --teal:#0F8A7E; }
+  :root { --ink:#16202E; --muted:#5B6B7F; --line:#DFE5EC; --pink:#D6336C; --amber:#B86E00; --blue:#2563EB; --teal:#0F8A7E; --violet:#6D28D9; }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
-  #app { display:grid; grid-template-columns: 440px 1fr; height:100vh; }
-  #panel { overflow-y:auto; padding:26px 26px 40px; border-right:1px solid var(--line); background:#fff; }
-  #map { position:relative; }
-  .kicker { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:600; }
-  h1 { font-size:25px; line-height:1.2; margin:8px 0 10px; letter-spacing:-.01em; }
-  p { font-size:14.5px; line-height:1.6; margin:0 0 12px; }
-  .lede { color:#33414F; }
-  a { color:var(--blue); }
-  .steps { display:flex; flex-direction:column; gap:8px; margin:18px 0 8px; }
-  .step { border:1px solid var(--line); border-radius:10px; padding:12px 14px; cursor:pointer; background:#fff; transition:border-color .15s, box-shadow .15s; }
-  .step:hover { border-color:#B9C4D2; }
-  .step.on { border-color:var(--ink); box-shadow:0 2px 10px rgba(22,32,46,.08); }
-  .step .n { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.1em; }
-  .step .t { font-size:15.5px; font-weight:650; margin:2px 0 4px; }
-  .step .d { font-size:13.5px; line-height:1.55; color:#3D4B5C; display:none; }
-  .step.on .d { display:block; }
-  .big { display:flex; gap:10px; margin:10px 0 2px; }
-  .big div { flex:1; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
-  .big b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
-  .big span { font-size:11.5px; color:var(--muted); }
-  h2 { font-size:15px; margin:26px 0 8px; padding-top:18px; border-top:1px solid var(--line); }
-  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
-  th, td { border:1px solid var(--line); padding:6px 8px; text-align:center; }
-  th { background:#F3F6F9; font-weight:600; color:#3D4B5C; }
-  td.sel { background:#FDE8EF; font-weight:700; }
-  ul { margin:0 0 10px; padding-left:18px; } li { font-size:13.5px; line-height:1.55; margin-bottom:5px; }
-  details { margin-top:8px; } summary { cursor:pointer; font-size:13.5px; font-weight:600; }
+  html, body { margin:0; height:100%; font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); }
+  #map { position:fixed; inset:0; }
+  #card { position:fixed; left:28px; top:50%; transform:translateY(-50%); width:430px; max-width:calc(100vw - 32px); background:#fff; border-radius:16px; padding:26px 28px 20px; box-shadow:0 12px 40px rgba(22,32,46,.18); z-index:5; }
+  .count { font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:650; }
+  #title { font-size:27px; line-height:1.2; font-weight:750; letter-spacing:-.015em; margin:10px 0 12px; }
+  #body { font-size:16px; line-height:1.6; color:#33414F; margin:0; }
+  #big { display:flex; gap:10px; margin-top:16px; }
+  #big:empty { display:none; }
+  #big div { flex:1; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  #big b { display:block; font-size:26px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  #big span { font-size:12.5px; color:var(--muted); }
+  .c-blue { color:var(--blue); font-weight:700; } .c-amber { color:var(--amber); font-weight:700; } .c-pink { color:var(--pink); font-weight:700; } .c-teal { color:var(--teal); font-weight:700; } .c-violet { color:var(--violet); font-weight:700; }
+  .quote { border-left:3px solid var(--line); padding:2px 0 2px 12px; margin:12px 0 0; font-size:15px; color:#33414F; }
+  .nav { display:flex; align-items:center; gap:10px; margin-top:20px; }
+  .dots { flex:1; display:flex; gap:6px; } .dots i { width:8px; height:8px; border-radius:50%; background:var(--line); cursor:pointer; } .dots i.on { background:var(--ink); }
+  button { font:inherit; border-radius:9px; border:1px solid var(--line); background:#fff; padding:9px 16px; font-weight:650; cursor:pointer; color:var(--ink); }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); } button:disabled { opacity:.35; cursor:default; }
+  .hint { font-size:11.5px; color:var(--muted); margin-top:10px; }
+  #details-btn { position:fixed; right:16px; top:16px; z-index:6; box-shadow:0 4px 14px rgba(22,32,46,.12); }
+  #details { position:fixed; right:0; top:0; bottom:0; width:480px; max-width:100vw; background:#fff; z-index:10; overflow-y:auto; padding:26px 28px 40px; box-shadow:-14px 0 40px rgba(22,32,46,.2); }
+  #details h2 { font-size:20px; margin:0 0 4px; } #details h3 { font-size:15px; margin:24px 0 8px; } #details p, #details li { font-size:14px; line-height:1.6; color:#33414F; }
+  #details ul { padding-left:18px; margin:0; } #details li { margin-bottom:6px; } #details .x { position:absolute; right:18px; top:18px; padding:6px 12px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; } th, td { border:1px solid var(--line); padding:6px 8px; text-align:center; } th { background:#F3F6F9; font-weight:600; color:#3D4B5C; } td.sel { background:#FDE8EF; font-weight:700; }
   pre { background:#0F1722; color:#DCE6F2; padding:12px; border-radius:8px; font-size:11.5px; line-height:1.5; overflow-x:auto; }
-  .legend { position:absolute; left:14px; bottom:26px; background:rgba(255,255,255,.95); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.9; z-index:2; }
-  .legend i { display:inline-block; width:22px; height:0; border-top:4px solid; vertical-align:middle; margin-right:8px; }
-  .legend i.dot { width:10px; height:10px; border:0; border-radius:50%; margin-left:6px; margin-right:14px; }
-  .legend i.hex { width:14px; height:12px; border:2px solid; margin-left:4px; margin-right:12px; }
-  .foot { font-size:12px; color:var(--muted); margin-top:22px; }
-  .nav { display:flex; gap:8px; margin:6px 0 0; }
-  .nav button { flex:1; padding:9px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:13.5px; font-weight:600; cursor:pointer; }
-  .nav button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
-  @media (max-width: 860px) { #app { grid-template-columns:1fr; grid-template-rows:55vh auto; height:auto; } #map { order:-1; height:55vh; } #panel { border-right:0; } .legend { top:10px; bottom:auto; left:10px; font-size:11px; line-height:1.6; padding:6px 9px; } }
+  .foot { font-size:12px !important; color:var(--muted) !important; margin-top:22px; }
+  a { color:var(--blue); }
+  @media (max-width: 760px) {
+    #card { left:10px; right:10px; top:auto; bottom:10px; transform:none; width:auto; padding:18px 18px 14px; border-radius:14px; }
+    #title { font-size:20px; margin:6px 0 8px; } #body { font-size:14.5px; } #big b { font-size:20px; } .hint { display:none; } .quote { font-size:14px; }
+  }
 </style>
 </head>
 <body>
-<div id="app">
-  <aside id="panel">
-    <div class="kicker">Mexico City · one worked example</div>
-    <h1>Calzada Ermita: placing a news event without choosing a street</h1>
-    <p class="lede">A news report places a shooting on <b>Calzada Ermita</b>, in <b>Ampliación Ricardo Flores Magón</b>, near <b>Atlalilco</b> metro station. A geocoder returns two candidate streets and no way to choose, so the record is held back for review. The example comes from Aleksandr Dzhumurat's article
-      <a href="https://www.linkedin.com/pulse/collecting-news-geocoding-events-when-open-crime-data-dzhumurat-9b5af/" target="_blank" rel="noopener">Collecting News and Geocoding Events When Open Crime Data Is Limited</a>.</p>
-    <p class="lede">This page tests one idea on that case: use the clues already in the text as geometry, and judge the answer on the hexagon grid instead of at street level.</p>
-
-    <div class="steps" id="steps">
-      <div class="step" data-s="0"><div class="n">STEP 1</div><div class="t">The problem: one name, 34 km of street</div>
-        <div class="d">Calzada Ermita Iztapalapa runs across the south-east of the city. In open road data it is <b>34 km</b> of mapped carriageway crossing <b>29</b> H3 resolution-8 hexagons. The second candidate, Privada Ermita Iztapalapa, is a 478 m side street. A street-centre point for either one says little about where the event happened.
-          <div class="big"><div><b>34.2 km</b><span>Calzada Ermita Iztapalapa</span></div><div><b>29</b><span>res-8 hexagons it crosses</span></div></div></div></div>
-      <div class="step" data-s="1"><div class="n">STEP 2</div><div class="t">The clues the text already gives</div>
-        <div class="d">The report names a metro station and a neighbourhood. Both exist in open data as points. Draw <b>500 m</b> around the station and <b>600 m</b> around the neighbourhood point, and keep the area where the two overlap.</div></div>
-      <div class="step" data-s="2"><div class="n">STEP 3</div><div class="t">Clip the street by the clues</div>
-        <div class="d">Instead of asking for one unique match, cut each candidate street to the overlap area. What remains is a short stretch of each.
-          <div class="big"><div><b>1.1 km</b><span>of Calzada Ermita, both carriageways</span></div><div><b>463 m</b><span>of Privada Ermita</span></div></div></div></div>
-      <div class="step" data-s="3"><div class="n">STEP 4</div><div class="t">On the hexagon grid, the choice stops mattering</div>
-        <div class="d">Both clipped candidates fall in the same <b>2</b> resolution-8 hexagons (5 at resolution 9). If the downstream model works on resolution-8 cells, the event can be assigned to those two cells with a stated precision, without picking a street and without inventing a point.
-          <div class="big"><div><b>29 → 2</b><span>res-8 hexagons</span></div><div><b>both</b><span>candidates inside the same cells</span></div></div></div></div>
-    </div>
-    <div class="nav"><button id="prev">Back</button><button id="next" class="primary">Next</button></div>
-
-    <h2>How sensitive is it to the radii?</h2>
-    <p>Number of resolution-8 hexagons left, and metres of Calzada Ermita kept, for different radii. The highlighted cell is the one shown on the map.</p>
-    <table>
-      <tr><th rowspan="2">Station radius</th><th colspan="3">Neighbourhood radius</th></tr>
-      <tr><th>400 m</th><th>600 m</th><th>800 m</th></tr>
-      <tr><th>300 m</th><td>2 · 286 m</td><td>2 · 742 m</td><td>2 · 1,154 m</td></tr>
-      <tr><th>500 m</th><td>2 · 685 m</td><td class="sel">2 · 1,142 m</td><td>2 · 1,553 m</td></tr>
-      <tr><th>800 m</th><td>3 · 1,174 m</td><td>3 · 1,745 m</td><td>3 · 2,157 m</td></tr>
-    </table>
-
-    <h2>Limits</h2>
-    <ul>
-      <li><b>One case.</b> This is a single worked example, not an evaluation. It says nothing yet about how often the clues are present or sufficient.</li>
-      <li><b>The neighbourhood is a point, not a boundary.</b> Open data has "Colonia Ricardo Flores Magón" as a node. A real boundary would replace the 600 m radius.</li>
-      <li><b>The radii are choices.</b> The table shows the result holds at 2 hexagons up to a 500 m station radius, and becomes 3 at 800 m.</li>
-      <li><b>The clues must come from the text.</b> The method only helps when the report itself supports the station and the neighbourhood.</li>
-      <li><b>Precision is the cell, not the address.</b> The output is "one of these two hexagons", which is useful for a cell-level model and not for a pin on a map.</li>
-    </ul>
-
-    <h2>Method</h2>
-    <p>One SQL query on open data: roads and the station from Overture Maps, the neighbourhood node from OpenStreetMap, hexagons from H3. It ran in BigQuery with the CARTO Analytics Toolbox for the H3 functions.</p>
-    <details><summary>Show the query</summary>
-<pre>WITH st AS (            -- candidate streets
+<div id="map"></div>
+<button id="details-btn">Method and limits</button>
+<section id="card">
+  <div class="count" id="count"></div>
+  <div id="title"></div>
+  <div id="body"></div>
+  <div id="big"></div>
+  <div class="nav"><div class="dots" id="dots"></div><button id="prev">Back</button><button id="next" class="primary">Next</button></div>
+  <div class="hint">Use the arrow keys to move through the story.</div>
+</section>
+<aside id="details" hidden>
+  <button class="x" id="details-x">Close</button>
+  <h2>Method and limits</h2>
+  <p>A single worked example on the case from Aleksandr Dzhumurat's article <a href="https://www.linkedin.com/pulse/collecting-news-geocoding-events-when-open-crime-data-dzhumurat-9b5af/" target="_blank" rel="noopener">Collecting News and Geocoding Events When Open Crime Data Is Limited</a>.</p>
+  <h3>How sensitive is it to the radii?</h3>
+  <p>Hexagons left (resolution 8) and metres of Calzada Ermita kept. The highlighted cell is the one shown in the story.</p>
+  <table>
+    <tr><th rowspan="2">Station radius</th><th colspan="3">Neighbourhood radius</th></tr>
+    <tr><th>400 m</th><th>600 m</th><th>800 m</th></tr>
+    <tr><th>300 m</th><td>2 · 286 m</td><td>2 · 742 m</td><td>2 · 1,154 m</td></tr>
+    <tr><th>500 m</th><td>2 · 685 m</td><td class="sel">2 · 1,142 m</td><td>2 · 1,553 m</td></tr>
+    <tr><th>800 m</th><td>3 · 1,174 m</td><td>3 · 1,745 m</td><td>3 · 2,157 m</td></tr>
+  </table>
+  <h3>Limits</h3>
+  <ul>
+    <li><b>One case.</b> This is not an evaluation. It says nothing yet about how often the clues are present or sufficient.</li>
+    <li><b>The neighbourhood is a point, not a boundary.</b> Open data has "Colonia Ricardo Flores Magón" as a node. A real boundary would replace the 600 m radius.</li>
+    <li><b>The radii are choices.</b> The result holds at 2 hexagons up to a 500 m station radius and becomes 3 at 800 m.</li>
+    <li><b>The clues must come from the text.</b> The method only helps when the report itself supports the station and the neighbourhood.</li>
+    <li><b>Precision is the cell, not the address.</b> Useful for a cell-level model, not for a pin on a map.</li>
+    <li><b>Street lengths count both carriageways.</b></li>
+  </ul>
+  <h3>Query</h3>
+  <p>Open data only: roads and the station from Overture Maps, the neighbourhood node from OpenStreetMap, hexagons from H3. It ran in BigQuery with the CARTO Analytics Toolbox for the H3 functions.</p>
+  <details open><summary style="display:none"></summary><pre>WITH st AS (            -- candidate streets
   SELECT names.primary AS name, geometry g
   FROM `bigquery-public-data.overture_maps.segment`
   WHERE bbox.xmin BETWEEN -99.20 AND -98.95
@@ -126,66 +107,87 @@ SELECT name, ROUND(ST_LENGTH(g)) AS metres,
   `carto-un`.carto.H3_POLYFILL_MODE(
       ST_BUFFER(g, 5), 8, 'intersects') AS h3_res8
 FROM clip;</pre></details>
-
-    <p class="foot">Data: © OpenStreetMap contributors, Overture Maps Foundation. Basemap © CARTO. The map shows where a news report places an event; it is not a statement about any person or about how safe a place is.</p>
-  </aside>
-  <div id="map">
-    <div class="legend">
-      <div><i style="border-color:#2563EB"></i>Calzada Ermita Iztapalapa</div>
-      <div><i style="border-color:#C77700"></i>Privada Ermita Iztapalapa</div>
-      <div><i style="border-color:#D6336C"></i>Stretch kept after clipping</div>
-      <div><i class="dot" style="background:#0F8A7E"></i>Atlalilco station · <i class="dot" style="background:#6D28D9;margin-left:2px"></i>Neighbourhood</div>
-      <div><i class="hex" style="border-color:#D6336C;background:rgba(214,51,108,.15)"></i>Hexagons the event is assigned to</div>
-    </div>
-  </div>
-</div>
+  <p class="foot">Data: © OpenStreetMap contributors, Overture Maps Foundation. Basemap © CARTO. The map shows where a news report places an event; it is not a statement about any person or about how safe a place is.</p>
+</aside>
 <script>
-const map = new maplibregl.Map({ container: 'map', style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', center: [-99.085, 19.35], zoom: 11.2, attributionControl: { compact: true } });
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-const FULL = [[-99.17, 19.30], [-98.98, 19.40]], AREA = [[-99.112, 19.3475], [-99.090, 19.3625]];
+const map = new maplibregl.Map({ container: 'map', style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', center: [-99.10, 19.36], zoom: 11, attributionControl: { compact: true } });
+const FULL = [[-99.17, 19.30], [-98.98, 19.40]], AREA = [[-99.112, 19.3475], [-99.090, 19.3625]], WIDE = [[-99.125, 19.340], [-99.078, 19.370]];
 const k = (...kinds) => ['in', ['get', 'kind'], ['literal', kinds]];
-const vis = (id, on) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-const STEPS = [
-  { show: ['hexfull', 'street-c', 'street-p'], bounds: FULL },
-  { show: ['street-c', 'street-p', 'buf-fill', 'buf-line', 'area', 'pts', 'pts-label'], bounds: AREA },
-  { show: ['street-c', 'street-p', 'area', 'clip-case', 'clip', 'pts', 'pts-label'], bounds: AREA },
-  { show: ['street-c', 'street-p', 'hex9', 'hex8-fill', 'hex8-line', 'clip-case', 'clip', 'pts', 'pts-label'], bounds: AREA },
-];
 const ALL = ['hexfull', 'street-c', 'street-p', 'buf-fill', 'buf-line', 'area', 'clip-case', 'clip', 'hex9', 'hex8-fill', 'hex8-line', 'pts', 'pts-label'];
-let cur = 0;
+const STEPS = [
+  { title: 'A news report names a street. Where on the map does it go?',
+    body: 'A report places a shooting in Mexico City with three clues:<div class="quote">on <b>Calzada Ermita</b>, in <span class="c-violet">Ampliación Ricardo Flores Magón</span>, near <span class="c-teal">Atlalilco</span> metro station.</div>',
+    show: ['pts', 'pts-label'], bounds: WIDE },
+  { title: 'The geocoder finds two streets and cannot choose',
+    body: 'One is <span class="c-blue">Calzada Ermita Iztapalapa</span>, a main road that crosses the whole south-east of the city. The other is <span class="c-amber">Privada Ermita Iztapalapa</span>, a short side street. With no way to pick, the event is held back and never reaches the map.',
+    big: [['34 km', 'Calzada Ermita Iztapalapa'], ['478 m', 'Privada Ermita Iztapalapa']],
+    show: ['street-c', 'street-p'], bounds: FULL },
+  { title: 'On a hexagon grid, that is 29 possible cells',
+    body: 'Risk models work on a grid of hexagons, not on street names. The main road alone touches 29 of them, so "somewhere on this street" does not say where the event belongs.',
+    big: [['29', 'hexagons the road crosses (H3 resolution 8)']],
+    show: ['hexfull', 'street-c', 'street-p'], bounds: FULL },
+  { title: 'But the report already says more',
+    body: 'It names a <span class="c-teal">metro station</span> and a <span class="c-violet">neighbourhood</span>. Draw 500 m around the station and 600 m around the neighbourhood. The event should be where the two circles <span class="c-pink">overlap</span>.',
+    show: ['street-c', 'street-p', 'buf-fill', 'buf-line', 'area', 'pts', 'pts-label'], bounds: AREA },
+  { title: 'Keep only the street inside the overlap',
+    body: 'Cut both candidate streets to that area. What is left is a <span class="c-pink">short stretch</span> of each one, a few blocks instead of a road across the city.',
+    big: [['1.1 km', 'left of Calzada Ermita'], ['463 m', 'left of Privada Ermita']],
+    show: ['street-c', 'street-p', 'area', 'clip-case', 'clip', 'pts', 'pts-label'], bounds: AREA },
+  { title: 'Both streets land in the same 2 hexagons',
+    body: 'So the choice the geocoder could not make stops mattering. The event can go on the grid as "one of these <span class="c-pink">two cells</span>", without picking a street and without inventing a point.',
+    big: [['29 → 2', 'hexagons'], ['Both', 'candidates in the same cells']],
+    show: ['street-c', 'street-p', 'hex9', 'hex8-fill', 'hex8-line', 'clip-case', 'clip', 'pts', 'pts-label'], bounds: AREA },
+  { title: 'One example, with its limits',
+    body: 'This is a single case, built only on open data. The radii are choices and the neighbourhood is a point, not a boundary. The sensitivity table, the limits and the SQL query are one click away.',
+    cta: true,
+    show: ['hexfull', 'street-c', 'street-p', 'hex8-fill', 'hex8-line', 'clip-case', 'clip', 'pts'], bounds: FULL },
+];
+let cur = 0, ready = false;
+const $ = id => document.getElementById(id);
+$('dots').innerHTML = STEPS.map((_, i) => `<i data-i="${i}"></i>`).join('');
 function go(i) {
-  cur = Math.max(0, Math.min(STEPS.length - 1, i));
-  document.querySelectorAll('.step').forEach(e => e.classList.toggle('on', +e.dataset.s === cur));
-  ALL.forEach(id => vis(id, STEPS[cur].show.includes(id)));
-  const narrow = window.innerWidth < 860;
-  map.fitBounds(STEPS[cur].bounds, { padding: narrow ? 30 : { top: 60, bottom: 150, left: 60, right: 60 }, duration: 1100 });
-  document.getElementById('prev').disabled = cur === 0;
-  document.getElementById('next').textContent = cur === STEPS.length - 1 ? 'Start over' : 'Next';
+  cur = Math.max(0, Math.min(STEPS.length - 1, i)); const s = STEPS[cur];
+  $('count').textContent = `${cur + 1} of ${STEPS.length}`;
+  $('title').textContent = s.title; $('body').innerHTML = s.body;
+  $('big').innerHTML = (s.big || []).map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join('') + (s.cta ? '<button id="cta" style="flex:1">Open method and limits</button>' : '');
+  if (s.cta) $('cta').onclick = () => $('details').hidden = false;
+  document.querySelectorAll('.dots i').forEach((e, j) => e.classList.toggle('on', j === cur));
+  $('prev').disabled = cur === 0; $('next').textContent = cur === STEPS.length - 1 ? 'Start over' : 'Next';
+  if (!ready) return;
+  ALL.forEach(id => map.setLayoutProperty(id, 'visibility', s.show.includes(id) ? 'visible' : 'none'));
+  const narrow = window.innerWidth < 760, cardH = $('card').offsetHeight;
+  map.fitBounds(s.bounds, { padding: narrow ? { top: 60, bottom: cardH + 30, left: 24, right: 24 } : { top: 70, bottom: 70, left: 500, right: 60 }, duration: 1200 });
 }
 map.on('load', async () => {
   const data = await (await fetch('./data.geojson')).json();
   map.addSource('d', { type: 'geojson', data });
   const first = map.getLayer('roadname_minor') ? 'roadname_minor' : undefined;
   const add = l => map.addLayer({ source: 'd', ...l }, l.type === 'symbol' || l.id === 'pts' ? undefined : first);
-  add({ id: 'hexfull', type: 'line', filter: k('hex_full'), paint: { 'line-color': '#7C8CA3', 'line-width': 1, 'line-opacity': .7 } });
+  add({ id: 'hexfull', type: 'line', filter: k('hex_full'), paint: { 'line-color': '#7C8CA3', 'line-width': 1.2, 'line-opacity': .8 } });
   add({ id: 'buf-fill', type: 'fill', filter: k('station_buf', 'colonia_buf'), paint: { 'fill-color': ['match', ['get', 'kind'], 'station_buf', '#0F8A7E', '#6D28D9'], 'fill-opacity': .07 } });
-  add({ id: 'buf-line', type: 'line', filter: k('station_buf', 'colonia_buf'), paint: { 'line-color': ['match', ['get', 'kind'], 'station_buf', '#0F8A7E', '#6D28D9'], 'line-width': 1.5, 'line-dasharray': [3, 2] } });
-  add({ id: 'area', type: 'fill', filter: k('area'), paint: { 'fill-color': '#D6336C', 'fill-opacity': .10 } });
-  add({ id: 'hex9', type: 'line', filter: k('hex_clip9'), paint: { 'line-color': '#D6336C', 'line-width': 1, 'line-opacity': .55, 'line-dasharray': [2, 2] } });
-  add({ id: 'hex8-fill', type: 'fill', filter: k('hex_clip8'), paint: { 'fill-color': '#D6336C', 'fill-opacity': .13 } });
+  add({ id: 'buf-line', type: 'line', filter: k('station_buf', 'colonia_buf'), paint: { 'line-color': ['match', ['get', 'kind'], 'station_buf', '#0F8A7E', '#6D28D9'], 'line-width': 1.8, 'line-dasharray': [3, 2] } });
+  add({ id: 'area', type: 'fill', filter: k('area'), paint: { 'fill-color': '#D6336C', 'fill-opacity': .14 } });
+  add({ id: 'hex9', type: 'line', filter: k('hex_clip9'), paint: { 'line-color': '#D6336C', 'line-width': 1, 'line-opacity': .5, 'line-dasharray': [2, 2] } });
+  add({ id: 'hex8-fill', type: 'fill', filter: k('hex_clip8'), paint: { 'fill-color': '#D6336C', 'fill-opacity': .14 } });
   add({ id: 'hex8-line', type: 'line', filter: k('hex_clip8'), paint: { 'line-color': '#D6336C', 'line-width': 2.5 } });
-  add({ id: 'street-c', type: 'line', filter: ['all', k('street'), ['==', ['get', 'name'], 'Calzada Ermita Iztapalapa']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2563EB', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 15, 4], 'line-opacity': .75 } });
-  add({ id: 'street-p', type: 'line', filter: ['all', k('street'), ['==', ['get', 'name'], 'Privada Ermita Iztapalapa']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#C77700', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 15, 5] } });
-  add({ id: 'clip-case', type: 'line', filter: k('clip'), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 9 } });
-  add({ id: 'clip', type: 'line', filter: k('clip'), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#D6336C', 'line-width': 5 } });
-  add({ id: 'pts', type: 'circle', filter: k('station', 'colonia'), paint: { 'circle-radius': 6.5, 'circle-color': ['match', ['get', 'kind'], 'station', '#0F8A7E', '#6D28D9'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-  add({ id: 'pts-label', type: 'symbol', filter: k('station', 'colonia'), layout: { 'text-field': ['match', ['get', 'kind'], 'station', 'Metro Atlalilco', 'Col. Ricardo Flores Magón'], 'text-size': 12.5, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-font': ['Montserrat SemiBold', 'Open Sans Bold', 'Noto Sans Regular', 'Noto Sans CJK JP Regular'] }, paint: { 'text-color': '#16202E', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
-  go(0);
-  window.__ready = true;
+  add({ id: 'street-c', type: 'line', filter: ['all', k('street'), ['==', ['get', 'name'], 'Calzada Ermita Iztapalapa']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2563EB', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 15, 5], 'line-opacity': .85 } });
+  add({ id: 'street-p', type: 'line', filter: ['all', k('street'), ['==', ['get', 'name'], 'Privada Ermita Iztapalapa']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#E08A00', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 15, 6] } });
+  add({ id: 'clip-case', type: 'line', filter: k('clip'), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 10 } });
+  add({ id: 'clip', type: 'line', filter: k('clip'), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#D6336C', 'line-width': 5.5 } });
+  add({ id: 'pts', type: 'circle', filter: k('station', 'colonia'), paint: { 'circle-radius': 7.5, 'circle-color': ['match', ['get', 'kind'], 'station', '#0F8A7E', '#6D28D9'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
+  add({ id: 'pts-label', type: 'symbol', filter: k('station', 'colonia'), layout: { 'text-field': ['match', ['get', 'kind'], 'station', 'Metro Atlalilco', 'Col. Ricardo Flores Magón'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-allow-overlap': true, 'text-font': ['Montserrat SemiBold', 'Open Sans Bold', 'Noto Sans Regular', 'Noto Sans CJK JP Regular'] }, paint: { 'text-color': '#16202E', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  ready = true; go(new URLSearchParams(location.search).has('step') ? +new URLSearchParams(location.search).get('step') - 1 : 0);
 });
-document.querySelectorAll('.step').forEach(e => e.addEventListener('click', () => go(+e.dataset.s)));
-document.getElementById('prev').onclick = () => go(cur - 1);
-document.getElementById('next').onclick = () => go(cur === STEPS.length - 1 ? 0 : cur + 1);
+go(0);
+const step = d => go(d > 0 && cur === STEPS.length - 1 ? 0 : cur + d);
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('dots').onclick = e => { if (e.target.dataset.i) go(+e.target.dataset.i); };
+$('details-btn').onclick = () => $('details').hidden = false; $('details-x').onclick = () => $('details').hidden = true;
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('details').hidden = true;
+  else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (cur < STEPS.length - 1) go(cur + 1); }
+  else if (e.key === 'ArrowLeft') go(cur - 1);
+});
 </script>
 </body>
 </html>
